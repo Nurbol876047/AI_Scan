@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=15" />
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="header-row">
+      <div class="logo">
+        <span class="logo-mark">◈</span>
+        <span>Scan</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Разделы">
+        <button type="button" class="nav-tab active" data-view="scan">Проверка</button>
+        <button type="button" class="nav-tab" data-view="cabinet">Кабинет</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="view view-scan card hero-card" id="view-scan">
+      <h1>Проверка ссылки</h1>
+
+      <form class="url-form" id="form" novalidate>
+        <label for="url-input" class="sr-only">URL для проверки</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="url-input"
+            name="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://example.com или example-login.com"
+            required
+          />
+          <button type="submit" class="btn btn-primary" id="btn-submit">Проверить</button>
+          <button type="button" class="btn btn-ghost" id="btn-fav" title="В избранное">★</button>
+        </div>
+        <p class="hint">Голос: кнопка микрофона внизу справа — скажите, например: «Проверь сайт example.com»</p>
+      </form>
+
+      <div class="result" id="result" hidden>
+        <div class="risk-hero">
+          <p class="risk-hero-label">Risk Score</p>
+          <div class="risk-hero-row">
+            <span class="risk-hero-emoji" id="risk-emoji-lg" aria-hidden="true">🟢</span>
+            <div>
+              <p class="risk-hero-score">
+                <span id="risk-score-num">0</span><span class="risk-denom">/100</span>
+              </p>
+              <p class="risk-hero-sub" id="risk-sub-label">—</p>
+            </div>
+          </div>
+        </div>
+        <div class="result-head slim">
+          <span class="result-label">Уровень</span>
+          <span class="risk-pill" id="risk-pill">—</span>
+        </div>
+        <div class="score-bar">
+          <div class="score-fill" id="score-fill"></div>
+        </div>
+        <p class="sub-scores" id="sub-scores" hidden></p>
+
+        <div class="reasons-block">
+          <h2 class="reasons-title">Причины</h2>
+          <ul class="reasons-list" id="reasons-list"></ul>
+          <p class="reasons-empty" id="reasons-empty" hidden>Явных маркеров мало — низкий суммарный риск.</p>
+        </div>
+
+        <div class="ai-block" id="ai-block" hidden>
+          <h2 class="reasons-title">Краткое объяснение</h2>
+          <p class="ai-text" id="ai-text"></p>
+          <p class="ai-geo-aside" id="ai-geo-aside" hidden aria-label="IP и страна сервера"></p>
+          <p class="ai-meta" id="ai-meta"></p>
+        </div>
+
+        <div class="intel-grid" id="intel-grid" hidden>
+          <div class="intel-block" id="block-typosquat" hidden>
+            <h3 class="intel-title">Похожесть на бренды</h3>
+            <p class="intel-line" id="typosquat-line"></p>
+          </div>
+          <div class="intel-block" id="block-geo" hidden>
+            <h3 class="intel-title">Геолокация сервера</h3>
+            <p class="intel-line" id="geo-line"></p>
+          </div>
+          <div class="intel-block" id="block-redirect" hidden>
+            <h3 class="intel-title">Редиректы</h3>
+            <p class="intel-line" id="redirect-line"></p>
+          </div>
+          <div class="intel-block" id="block-ml" hidden>
+            <h3 class="intel-title">Признаки ссылки</h3>
+            <p class="intel-line" id="ml-line"></p>
+            <ul class="feature-list" id="feature-list"></ul>
+          </div>
+          <div class="intel-block" id="block-ssl" hidden>
+            <h3 class="intel-title">SSL / TLS</h3>
+            <div class="intel-lines" id="ssl-lines"></div>
+          </div>
+          <div class="intel-block" id="block-whois" hidden>
+            <h3 class="intel-title">WHOIS / домен</h3>
+            <div class="intel-lines" id="whois-lines"></div>
+          </div>
+        </div>
+
+        <h3 class="detail-title">Подробно</h3>
+        <ul class="factors" id="factors"></ul>
+        <p class="disclaimer" id="disclaimer"></p>
+      </div>
+
+      <p class="error" id="error" hidden role="alert"></p>
+      <p class="loading" id="loading" hidden>Анализ…</p>
+    </section>
+
+    <section class="view view-cabinet card hidden" id="view-cabinet" aria-labelledby="cabinet-h">
+      <h1 id="cabinet-h">Личный кабинет</h1>
+      <p class="lead">История проверок и избранные ссылки (только на этом устройстве).</p>
+      <div class="cabinet-actions">
+        <button type="button" class="btn btn-ghost" id="btn-clear-history">Очистить историю</button>
+      </div>
+      <h2 class="cabinet-sub">Избранное</h2>
+      <ul class="cabinet-list" id="fav-list"></ul>
+      <h2 class="cabinet-sub">История</h2>
+      <ul class="cabinet-list history" id="history-list"></ul>
+    </section>
+
+    <section class="card dashboard-home" id="dashboard-home" aria-labelledby="dash-h">
+      <h1 id="dash-h">Дашборд</h1>
+      <p class="lead">Сводка по сохранённым проверкам в этом браузере.</p>
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-val" id="kpi-total">0</span>
+          <span class="kpi-label">проверок</span>
+        </div>
+        <div class="kpi kpi-warn">
+          <span class="kpi-val" id="kpi-phish">0</span>
+          <span class="kpi-label">высокий риск (≥70)</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val" id="kpi-avg">0</span>
+          <span class="kpi-label">средний Risk Score</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val" id="kpi-fav">0</span>
+          <span class="kpi-label">в избранном</span>
+        </div>
+      </div>
+      <h2 class="cabinet-sub">Активность (последние 14 дней)</h2>
+      <div class="chart-wrap">
+        <canvas id="activity-chart" height="120" aria-label="График проверок по дням"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <div class="voice-panel" id="voice-panel">
+    <button type="button" class="voice-fab" id="voice-fab" title="Голосовая проверка URL" aria-label="Голосовая проверка">
+      🎙️
+    </button>
+    <p class="voice-hint" id="voice-hint" hidden>Слушаю…</p>
+  </div>
+
+  <footer class="footer">
+    <span>История и избранное хранятся только в этом браузере.</span>
+  </footer>
+
+  <script>
+    window.__PG_SERVER_VOICE = {{ voice_server_stt | tojson }};
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='storage.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=17"></script>
+</body>
+</html>
